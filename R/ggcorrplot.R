@@ -244,7 +244,7 @@
 #'   type = "lower", insig = "blank"
 #' )
 #'
-#' # Changing number of digits for correlation coeffcient
+#' # Changing number of digits for correlation coefficient
 #' # --------------------------------
 #' ggcorrplot(cor(mtcars),
 #'   type = "lower",
