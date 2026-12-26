@@ -826,18 +826,17 @@ cor_pmat <- function(x, ..., use = c("pairwise.complete.obs", "everything")) {
 
   corr <- base::round(x = corr, digits = digits)
 
+  # Mask only corr. The p-value axes can be in a different order, so keep
+  # those cells until we match them to the visible pairs by name below.
   if (!show.diag) {
     corr <- .remove_diag(corr)
-    p.mat <- .remove_diag(p.mat)
   }
 
   # Get lower or upper triangle
   if (type == "lower") {
     corr <- .get_lower_tri(corr, show.diag)
-    p.mat <- .get_lower_tri(p.mat, show.diag)
   } else if (type == "upper") {
     corr <- .get_upper_tri(corr, show.diag)
-    p.mat <- .get_upper_tri(p.mat, show.diag)
   }
 
   # The plot must display the variables in the matrix row/column order (which

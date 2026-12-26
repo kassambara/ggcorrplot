@@ -64,3 +64,18 @@ test_that("p.mat aligns with numeric-looking names when as.is = TRUE (#37)", {
   expect_true(all(cl[[1]]$x %in% seq_len(3)))
   expect_true(all(cl[[1]]$y %in% seq_len(3)))
 })
+
+test_that("triangular plots keep p-values when the matrix order differs", {
+  vars <- c("a", "b", "c")
+  m <- matrix(c(1, 0.9, 0.2, 0.9, 1, 0.6, 0.2, 0.6, 1), 3,
+              dimnames = list(vars, vars))
+  p <- matrix(c(0, 0.001, 0.6, 0.001, 0, 0.02, 0.6, 0.02, 0), 3,
+              dimnames = list(vars, vars))
+
+  for (type in c("lower", "upper")) {
+    plot <- ggcorrplot(m, type = type, p.mat = p[rev(vars), rev(vars)])
+    pairs <- cbind(as.character(plot$data$Var1), as.character(plot$data$Var2))
+    expect_equal(plot$data$pvalue, p[pairs])
+    expect_equal(.n_crosses(plot), 1L)
+  }
+})
