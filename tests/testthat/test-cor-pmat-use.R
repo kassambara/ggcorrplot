@@ -46,3 +46,14 @@ test_that("the uncomputable-pair fix still holds under the default use", {
   pm <- expect_no_error(cor_pmat(d))
   expect_true(is.na(pm["A", "D"]))
 })
+
+test_that("a missing Pearson coefficient does not mask a valid rank test", {
+  d <- data.frame(x = log(0:6), y = c(3, 6, 8, 9, 7, 11, 12))
+  for (method in c("spearman", "kendall")) {
+    expected <- cor.test(d$x, d$y, method = method)$p.value
+    for (use in c("pairwise.complete.obs", "everything")) {
+      expect_equal(cor_pmat(d, method = method, use = use)["x", "y"], expected)
+    }
+  }
+  expect_true(is.na(cor_pmat(d)["x", "y"]))
+})

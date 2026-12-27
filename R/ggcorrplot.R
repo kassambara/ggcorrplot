@@ -741,19 +741,15 @@ cor_pmat <- function(x, ..., use = c("pairwise.complete.obs", "everything")) {
   p.mat <- matrix(NA, n, n)
   diag(p.mat) <- 0
 
-  # Pattern of pairs to leave as NA, taken from cor() under the same `use`, so
-  # the result can be aligned with a cor(x, use = ...) matrix (#51). This is
-  # missingness-driven, so it does not depend on the correlation method passed
-  # through `...`; computing the mask with cor()'s default (pearson) is fine.
-  cor_mask <- stats::cor(mat, use = use)
+  # For "everything", skip variables with missing values (#51). Leave the
+  # remaining pairs to cor.test(): a rank test can be valid even when the
+  # Pearson correlation is undefined, e.g. after log(0) yields -Inf.
+  skip <- use == "everything" & colSums(is.na(mat)) > 0
 
   # creating the p-value matrix
   for (i in 1:(n - 1)) {
     for (j in (i + 1):n) {
-      if (is.na(cor_mask[i, j])) {
-        # cor() could not compute this pair under `use`: leave it NA.
-        p.mat[i, j] <- p.mat[j, i] <- NA_real_
-      } else {
+      if (!skip[i] && !skip[j]) {
         # a pair with too few overlapping observations (e.g. two variables that
         # never co-occur) makes cor.test() error; return NA for that cell instead
         # of aborting the whole matrix (#51). The NA substitution is gated on the
